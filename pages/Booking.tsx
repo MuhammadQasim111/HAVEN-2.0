@@ -18,8 +18,27 @@ export const Booking: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate API call
-    setTimeout(() => setSubmitted(true), 1000);
+    
+    fetch("https://formsubmit.co/ajax/mqasim111786111@gmail.com", {
+      method: "POST",
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        name: formData.name,
+        email: formData.email,
+        package: PACKAGES.find(p => p.id === formData.packageId)?.title || formData.packageId,
+        departure: formData.month,
+        _subject: "New Booking Request from HAVEN 2",
+        _template: "table"
+      })
+    })
+    .then(() => setSubmitted(true))
+    .catch(error => {
+      console.error("Form submission error:", error);
+      alert("There was an error submitting your request. Please try again.");
+    });
   };
 
   if (submitted) {
@@ -60,6 +79,7 @@ export const Booking: React.FC = () => {
                    <label className="block text-sm font-bold text-slate-300 uppercase tracking-wider">Full Name</label>
                    <input 
                      required
+                     name="name"
                      type="text" 
                      className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all outline-none"
                      placeholder="e.g. Cmdr. Shepard"
@@ -71,6 +91,7 @@ export const Booking: React.FC = () => {
                    <label className="block text-sm font-bold text-slate-300 uppercase tracking-wider">Comms Frequency (Email)</label>
                    <input 
                      required
+                     name="email"
                      type="email" 
                      className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all outline-none"
                      placeholder="name@example.com"
@@ -102,6 +123,7 @@ export const Booking: React.FC = () => {
               <div className="space-y-2">
                  <label className="block text-sm font-bold text-slate-300 uppercase tracking-wider">Preferred Departure</label>
                  <select 
+                   name="departure"
                    className="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none"
                    value={formData.month}
                    onChange={e => setFormData({...formData, month: e.target.value})}
